@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUCLEUS PRO</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="NUCLEUS">
+
+<style>
+body{
+  margin:0;
+  background:#0a0a0a;
+  color:white;
+  font-family: monospace;
+}
+
+.header{
+  padding:20px;
+  border-bottom:1px solid #111;
+}
+
+.title{
+  font-size:30px;
+  color:#00FF87;
+}
+
+.section{
+  padding:20px;
+}
+
+input,textarea{
+  width:100%;
+  background:#111;
+  border:1px solid #222;
+  color:white;
+  padding:10px;
+  margin-bottom:10px;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#00FF87;
+  border:none;
+  color:black;
+  font-weight:bold;
+}
+
+.card{
+  background:#111;
+  padding:12px;
+  margin-bottom:10px;
+  border-left:3px solid #00FF87;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="title">🧠 NUCLEUS PRO</div>
+</div>
+
+<div class="section">
+
+<h3>⚽ Registrar Partido</h3>
+<input id="rival" placeholder="Rival">
+<input id="resultado" placeholder="Resultado">
+<input id="rendimiento" placeholder="Rendimiento 1-10">
+<textarea id="notas" placeholder="Notas"></textarea>
+<button onclick="guardarPartido()">Guardar</button>
+
+<h3>📊 Dashboard</h3>
+<div id="dashboard"></div>
+
+<h3>🧠 Análisis</h3>
+<button onclick="analizar()">Analizar rendimiento</button>
+<div id="analisis"></div>
+
+<h3>⚽ Modo Partido</h3>
+<button onclick="modoPartido()">Activar</button>
+
+<h3>💾 Backup</h3>
+<button onclick="exportData()">Descargar datos</button>
+
+</div>
+
+<script>
+
+let D = {
+  partidos:[]
+};
+
+function guardarPartido(){
+  let rival = document.getElementById("rival").value;
+  let rendimiento = Number(document.getElementById("rendimiento").value);
+
+  if(!rival) return;
+
+  D.partidos.push({
+    rival,
+    rendimiento
+  });
+
+  localStorage.setItem("data", JSON.stringify(D));
+  render();
+}
+
+function cargar(){
+  let data = localStorage.getItem("data");
+  if(data){
+    D = JSON.parse(data);
+  }
+}
+
+function render(){
+  let div = document.getElementById("dashboard");
+
+  if(D.partidos.length === 0){
+    div.innerHTML = "Sin datos";
+    return;
+  }
+
+  let avg = D.partidos.reduce((a,p)=>a+p.rendimiento,0)/D.partidos.length;
+
+  div.innerHTML = `
+    Promedio: ${avg.toFixed(1)} <br>
+    Partidos: ${D.partidos.length}
+  `;
+}
+
+function analizar(){
+  let div = document.getElementById("analisis");
+
+  if(D.partidos.length < 2){
+    div.innerHTML = "Pocos datos";
+    return;
+  }
+
+  let avg = D.partidos.reduce((a,p)=>a+p.rendimiento,0)/D.partidos.length;
+
+  if(avg >=7){
+    div.innerHTML = `
+    Lectura: buen nivel <br>
+    Ventaja: mantener consistencia <br>
+    Acción: seguir igual
+    `;
+  }else{
+    div.innerHTML = `
+    Lectura: bajo nivel <br>
+    Ventaja: detectar errores <br>
+    Acción: simplificar juego
+    `;
+  }
+}
+
+function modoPartido(){
+  alert(`
+  MODO PARTIDO
+
+  - juega simple
+  - primer control
+  - detecta ventaja
+  - ejecuta rápido
+  `);
+}
+
+function exportData(){
+  let blob = new Blob([JSON.stringify(D)], {type:"application/json"});
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "nucleus.json";
+  a.click();
+}
+
+cargar();
+render();
+
+</script>
+
+</body>
+</html>
